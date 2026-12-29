@@ -1,0 +1,16 @@
+name = "melis-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Paste the real id here after running: npx wrangler d1 create melis-db
+# The id is not a secret. Secrets never go in this file, because the repo is public.
+[[d1_databases]]
+binding = "DB"
+database_name = "melis-db"
+database_id = "DATABASE_ID_HERE"
+
+# Stage 2 will use scheduled runs for reminders and charges.
+# Cron fires in UTC. All business times are Europe/London and are converted in
+# code, so the job runs hourly and the code decides whether anything is due.
+# [triggers]
+# crons = ["0 * * * *"]

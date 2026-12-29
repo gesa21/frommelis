@@ -1,0 +1,7 @@
+# This repo is public. Local secrets and local data stay on this computer.
+.dev.vars*
+.env*
+.wrangler/
+dist/
+node_modules/
+*.csv

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Your order | Meli’s</title>
+<meta name="theme-color" content="#F7F1E5">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<style>
+  [hidden] { display: none !important; }
+  .order-page { max-width: 640px; margin: 0 auto; padding: 18px 22px 60px; }
+  .order-page h1 { font-size: clamp(34px, 9.6vw, 50px); line-height: 1.1; }
+  .order-page h2 { margin-top: 32px; font-size: 26px; line-height: 1.2; }
+  .order-page p { margin-top: 14px; }
+  .order-page p a { font-weight: 600; text-underline-offset: 4px; }
+  .order-lines { margin-top: 14px; border-top: 1px solid rgba(33, 29, 24, 0.14); }
+  .order-lines div { display: flex; justify-content: space-between; gap: 18px; padding: 11px 0; border-bottom: 1px solid rgba(33, 29, 24, 0.14); }
+  .order-lines dd { flex: none; font-weight: 600; white-space: nowrap; }
+  .order-lines .order-total { font-size: 20px; font-weight: 600; }
+  .order-foot { flex-wrap: wrap; padding-bottom: 36px; }
+  .order-foot nav { display: flex; flex-wrap: wrap; column-gap: 20px; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="wordmark" href="index.html">Meli’s</a>
+  <span class="place">Twickenham</span>
+</header>
+
+<main class="order-page">
+  <h1>Your order</h1>
+  <div aria-live="polite">
+    <p id="loading" hidden>Loading your order.</p>
+    <p id="no-match" hidden>This link does not match an order. Check the link, or <a href="https://wa.me/447414962803" target="_blank" rel="noopener">ask us on WhatsApp</a>.</p>
+    <p id="no-load" hidden>Your order could not be loaded just now. Please try again, or <a href="https://wa.me/447414962803" target="_blank" rel="noopener">ask us on WhatsApp</a>.</p>
+  </div>
+  <noscript><p>This page needs JavaScript. <a href="https://wa.me/447414962803">Ask us on WhatsApp</a> about your order.</p></noscript>
+
+  <div id="found" hidden>
+    <p id="delivery"></p>
+    <h2>Your dishes</h2>
+    <dl class="order-lines" id="lines"></dl>
+    <p>Changes close on Thursday at 18:00.</p>
+    <p>Changing dishes, skipping a week and stopping will be available on this page before ordering opens.</p>
+    <p>Questions. <a href="https://wa.me/447414962803" target="_blank" rel="noopener">Ask us on WhatsApp.</a></p>
+  </div>
+</main>
+
+<footer class="foot order-foot">
+  <p>Meli’s. Twickenham.</p>
+  <nav aria-label="More pages">
+    <a href="index.html">Main page</a>
+    <a href="allergens.html">Allergens</a>
+    <a href="terms.html">Terms</a>
+    <a href="privacy.html">Privacy</a>
+  </nav>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  function byId(id) { return document.getElementById(id); }
+
+  function show(id) {
+    ["loading", "no-match", "no-load", "found"].forEach(function (one) { byId(one).hidden = one !== id; });
+  }
+
+  /* Every price here comes from the server. */
+  function pounds(pence) { return "£" + (pence % 100 === 0 ? String(pence / 100) : (pence / 100).toFixed(2)); }
+
+  function longDate(iso) {
+    var d = new Date(iso + "T12:00:00Z");
+    var months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    var days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    return days[d.getUTCDay()] + " " + d.getUTCDate() + " " + months[d.getUTCMonth()] + " " + d.getUTCFullYear();
+  }
+
+  function line(label, value, className) {
+    var row = document.createElement("div");
+    var dt = document.createElement("dt");
+    var dd = document.createElement("dd");
+    if (className) { row.className = className; }
+    dt.textContent = label;
+    dd.textContent = value;
+    row.appendChild(dt);
+    row.appendChild(dd);
+    byId("lines").appendChild(row);
+  }
+
+  function getJson(url) {
+    return fetch(url, { cache: "no-store" }).then(function (res) {
+      if (res.status === 404 || res.status === 400) { return null; }
+      if (res.ok === false) { throw new Error("status " + res.status); }
+      return res.json();
+    });
+  }
+
+  var token = new URLSearchParams(window.location.search).get("t") || "";
+  if (/^[A-Za-z0-9_-]+$/.test(token) === false) {
+    show("no-match");
+    return;
+  }
+
+  show("loading");
+  getJson("config.json").then(function (config) {
+    var apiBase = String(config.api_base || "").trim().replace(/\/+$/, "");
+    if (apiBase === "") { throw new Error("not connected"); }
+    return getJson(apiBase + "/api/order/" + token);
+  }).then(function (data) {
+    if (data === null) {
+      show("no-match");
+      return;
+    }
+    byId("delivery").textContent = "Delivery " + longDate(data.delivery_date) + ".";
+    data.order.items.forEach(function (item) {
+      line(item.dish_name + ", " + item.size, "\u00D7 " + item.quantity);
+    });
+    line("Weekly total", pounds(data.total_pence), "order-total");
+    show("found");
+  }).catch(function () { show("no-load"); });
+})();
+</script>
+
+</body>
+</html>

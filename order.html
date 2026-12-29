@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order | Meli’s</title>
+<meta name="description" content="Order frozen family dinners from Meli’s in Twickenham. Choose 3, 5 or 7 dinners a week, delivered on Sunday.">
+<meta name="theme-color" content="#F7F1E5">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<style>
+  /* Page styles for the ordering flow. Colours follow styles.css. */
+  [hidden] { display: none !important; }
+  .js-wait #closed { visibility: hidden; }
+
+  .order { max-width: 640px; margin: 0 auto; padding: 14px 22px 60px; }
+  .order h1, .order h2 { font-size: clamp(32px, 9vw, 46px); line-height: 1.1; outline: none; }
+  .order .lead { margin-top: 14px; font-size: 17.5px; }
+  .order p a, .links a { font-weight: 600; text-underline-offset: 4px; }
+
+  .panel { margin-top: 18px; padding: 28px 20px 26px; border-radius: 22px; background: rgba(33, 29, 24, 0.045); }
+  .panel .btn { margin-top: 24px; }
+  .panel .small { margin-top: 20px; }
+
+  .preview {
+    margin: 0 0 18px; padding: 10px 14px; border-radius: 10px;
+    background: rgba(33, 29, 24, 0.1); font-size: 14px; line-height: 1.4;
+  }
+
+  .progress-text { font-size: 14px; font-weight: 600; }
+  .progress { height: 3px; margin-top: 8px; border-radius: 3px; background: rgba(33, 29, 24, 0.14); overflow: hidden; }
+  .progress span { display: block; height: 100%; width: 20%; background: #211D18; }
+  .back-link {
+    display: inline-flex; align-items: center; min-height: 48px; margin-top: 6px;
+    font-weight: 600; text-decoration: underline; text-underline-offset: 4px;
+  }
+  .screen { padding-top: 18px; }
+  .back-link + .screen-body { margin-top: 2px; }
+
+  .o-seg { margin-top: 24px; border: 0; }
+  .o-seg legend { margin-bottom: 10px; font-size: 15px; font-weight: 600; }
+  .o-seg-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .o-seg-row label { position: relative; display: block; }
+  .o-seg-row input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .o-seg-row span {
+    display: flex; align-items: center; justify-content: center; min-height: 64px;
+    border: 1.5px solid rgba(33, 29, 24, 0.55); border-radius: 14px;
+    font-family: "Playfair Display", Georgia, "Times New Roman", serif; font-size: 26px;
+  }
+  .o-seg-row input:checked + span { background: #211D18; border-color: #211D18; color: #F7F1E5; }
+  .o-seg-row input:focus-visible + span { outline: 3px solid #38637F; outline-offset: 3px; }
+
+  .row {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 14px 0; border-bottom: 1px solid rgba(33, 29, 24, 0.14);
+  }
+  .people { margin-top: 20px; border-top: 1px solid rgba(33, 29, 24, 0.14); }
+  .row-name { font-size: 17px; font-weight: 600; line-height: 1.35; }
+  .row-note { display: block; margin-top: 3px; font-size: 14.5px; font-weight: 400; color: rgba(33, 29, 24, 0.78); }
+
+  .o-stepper { flex: none; display: flex; align-items: center; }
+  .o-stepper button {
+    width: 46px; height: 46px; border: 1.5px solid #211D18; border-radius: 50%;
+    font-size: 22px; line-height: 1; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .o-stepper button:focus-visible { border-radius: 50%; }
+  .o-stepper button[aria-disabled="true"] { opacity: 0.3; cursor: default; }
+  .o-stepper output { min-width: 38px; text-align: center; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  .price { margin-top: 24px; }
+  .price strong { display: block; font-family: "Playfair Display", Georgia, "Times New Roman", serif; font-size: 32px; font-weight: 500; line-height: 1.2; }
+  .price span { display: block; margin-top: 4px; font-size: 16px; }
+
+  .order .group { margin-top: 30px; font-size: 24px; line-height: 1.2; }
+  .dish-list { margin-top: 8px; border-top: 1px solid rgba(33, 29, 24, 0.14); }
+
+  .bar {
+    position: sticky; bottom: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    margin: 20px -22px 0; padding: 12px 22px; padding-bottom: max(12px, env(safe-area-inset-bottom));
+    background: #F7F1E5; border-top: 1px solid rgba(33, 29, 24, 0.14);
+  }
+  .bar p { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .bar .btn { min-height: 54px; }
+  .btn:disabled { opacity: 0.4; box-shadow: none; cursor: default; }
+  .btn:disabled:active { transform: none; }
+  .next { margin-top: 28px; }
+
+  .field textarea {
+    display: block; width: 100%; padding: 14px 16px; border: 1.5px solid rgba(33, 29, 24, 0.55);
+    border-radius: 14px; background: #F7F1E5; font-size: 17px; line-height: 1.4; resize: vertical;
+  }
+  .field textarea:focus { outline: none; border-color: #38637F; box-shadow: 0 0 0 4px rgba(56, 99, 127, 0.22); }
+  .field.has-error textarea { border-color: #211D18; border-width: 2px; }
+  .err a { font-weight: 600; text-underline-offset: 3px; }
+
+  .sum { margin-top: 22px; border-top: 1px solid rgba(33, 29, 24, 0.14); }
+  .sum div { display: flex; justify-content: space-between; gap: 18px; padding: 11px 0; border-bottom: 1px solid rgba(33, 29, 24, 0.14); }
+  .sum dt { flex: 1 1 auto; }
+  .sum dd { flex: 0 1 auto; max-width: 62%; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+  .sum .count { flex: none; white-space: nowrap; }
+  .sum .total { font-size: 20px; font-weight: 600; }
+
+  .terms-box { margin-top: 28px; padding: 20px 18px; border: 2px solid #211D18; border-radius: 16px; }
+  .terms-box h3 { font-size: 23px; line-height: 1.2; }
+  .terms-box li { margin-top: 10px; }
+
+  .tickbox { display: flex; gap: 12px; align-items: flex-start; margin-top: 22px; cursor: pointer; }
+  .tickbox input { flex: none; width: 26px; height: 26px; margin-top: 1px; accent-color: #211D18; }
+  .tickbox input:focus-visible { outline: 3px solid #38637F; outline-offset: 3px; }
+  .links { margin-top: 14px; font-size: 15px; }
+  .result { margin-top: 18px; padding: 14px 16px; border: 1.5px solid #211D18; border-radius: 14px; font-weight: 500; }
+  .result:empty { display: none; }
+
+  .manage { margin-top: 14px; padding: 14px 16px; border: 1.5px solid rgba(33, 29, 24, 0.55); border-radius: 14px; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+  #done .btn { margin-top: 14px; }
+  #done p { margin-top: 16px; }
+
+  .order-foot { flex-wrap: wrap; padding-bottom: 36px; }
+  .order-foot nav { display: flex; flex-wrap: wrap; column-gap: 20px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .progress span { transition: width 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  }
+</style>
+<script>(function (d) { var c = d.documentElement; c.classList.add("js-wait"); setTimeout(function () { c.classList.remove("js-wait"); }, 10000); })(document);</script>
+<script src="order.js" defer></script>
+</head>
+<body>
+
+<header class="top">
+  <a class="wordmark" href="index.html">Meli’s</a>
+  <span class="place">Twickenham</span>
+</header>
+
+<main class="order">
+
+<p class="preview" id="preview" hidden>Preview. Ordering is not open and nothing here is saved.</p>
+
+<!-- Closed is the default, so it also shows if the script cannot run. -->
+<section id="closed" class="panel" aria-labelledby="closed-title">
+  <h1 id="closed-title">Ordering is not open yet</h1>
+  <p class="lead" id="closed-text">The first delivery is Sunday 17 January 2027 and orders for it close on Thursday 14 January at 18:00. Register your interest and you will hear the moment ordering opens.</p>
+  <a class="btn btn-warm btn-block" href="index.html#register">Register my interest</a>
+  <p class="small">Questions. <a href="https://wa.me/447414962803" target="_blank" rel="noopener">Ask us on WhatsApp.</a></p>
+</section>
+
+<div id="flow" hidden>
+  <p class="progress-text" id="progress-text">Step 1 of 5</p>
+  <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+  <button class="back-link" id="back" type="button" hidden>Back</button>
+
+  <section class="screen" id="screen-week" aria-labelledby="h-week" hidden>
+    <h1 id="h-week" tabindex="-1">Your week</h1>
+    <fieldset class="o-seg">
+      <legend>Dinners a week</legend>
+      <div class="o-seg-row" id="plans"></div>
+    </fieldset>
+    <div class="people" id="people"></div>
+    <p class="price" aria-live="polite"><strong id="price-dinner"></strong><span id="price-portions"></span></p>
+    <button class="btn btn-warm btn-block next" type="button" data-next>Next</button>
+  </section>
+
+  <section class="screen" id="screen-adult" aria-labelledby="h-adult" hidden>
+    <h1 id="h-adult" tabindex="-1">Adult dinners</h1>
+    <p class="lead" id="lead-adult"></p>
+    <p class="links"><a href="allergens.html" target="_blank" rel="noopener">Allergens and ingredients</a></p>
+    <div id="dishes-adult"></div>
+    <div class="bar"><p id="count-adult" aria-live="polite"></p><button class="btn btn-warm" type="button" data-next id="next-adult">Next</button></div>
+  </section>
+
+  <section class="screen" id="screen-child" aria-labelledby="h-child" hidden>
+    <h1 id="h-child" tabindex="-1">Child dinners</h1>
+    <p class="lead" id="lead-child"></p>
+    <p class="links"><a href="allergens.html" target="_blank" rel="noopener">Allergens and ingredients</a></p>
+    <div id="dishes-child"></div>
+    <div class="bar"><p id="count-child" aria-live="polite"></p><button class="btn btn-warm" type="button" data-next id="next-child">Next</button></div>
+  </section>
+
+  <section class="screen" id="screen-where" aria-labelledby="h-where" hidden>
+    <h1 id="h-where" tabindex="-1">Where to deliver</h1>
+    <form class="form" id="where-form" novalidate>
+      <div class="field">
+        <label for="f-name">Full name</label>
+        <input id="f-name" name="name" type="text" autocomplete="name" autocapitalize="words" maxlength="80" required aria-describedby="e-name">
+        <p class="err" id="e-name" aria-live="polite"></p>
+      </div>
+      <div class="field">
+        <label for="f-email">Email</label>
+        <input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="120" required aria-describedby="e-email">
+        <p class="err" id="e-email" aria-live="polite"></p>
+      </div>
+      <div class="field">
+        <label for="f-phone">Mobile</label>
+        <input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" required aria-describedby="e-phone">
+        <p class="err" id="e-phone" aria-live="polite"></p>
+      </div>
+      <div class="field">
+        <label for="f-address">Address</label>
+        <textarea id="f-address" name="address" rows="2" autocomplete="street-address" maxlength="240" required aria-describedby="e-address"></textarea>
+        <p class="err" id="e-address" aria-live="polite"></p>
+      </div>
+      <div class="field">
+        <label for="f-postcode">Postcode</label>
+        <input id="f-postcode" name="postcode" type="text" autocomplete="postal-code" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="12" required aria-describedby="e-postcode">
+        <p class="err" id="e-postcode" aria-live="polite"></p>
+      </div>
+      <div class="field">
+        <label for="f-notes">Delivery notes (optional)</label>
+        <textarea id="f-notes" name="delivery_notes" rows="2" maxlength="500"></textarea>
+      </div>
+      <button class="btn btn-warm btn-block" type="submit">Next</button>
+    </form>
+  </section>
+
+  <section class="screen" id="screen-check" aria-labelledby="h-check" hidden>
+    <h1 id="h-check" tabindex="-1">Check your order</h1>
+    <dl class="sum" id="summary"></dl>
+    <form id="confirm-form" novalidate>
+      <label class="tickbox" for="agree">
+        <input id="agree" type="checkbox" required aria-describedby="e-agree">
+        <span>I understand my order repeats weekly and my card will be charged each Thursday evening until I skip or stop.</span>
+      </label>
+      <p class="err" id="e-agree" aria-live="polite"></p>
+      <p class="links"><a href="terms.html" target="_blank" rel="noopener">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener">privacy</a></p>
+      <div class="terms-box">
+        <h3>The key terms</h3>
+        <ul role="list">
+          <li>Your order repeats each week unless you change or skip it.</li>
+          <li><span id="terms-week">This week</span>: <strong id="terms-total"></strong>, charged on <span id="terms-charge">Thursday</span> at 20:00.</li>
+          <li>Changes and skips close on <span id="terms-cutoff">Thursday</span> at 18:00.</li>
+          <li>You can skip a week or stop at any time from your private order link. Stopping is as easy as starting.</li>
+        </ul>
+      </div>
+      <p class="result" id="result" role="alert"></p>
+      <button class="btn btn-warm btn-block next" id="confirm" type="submit"><span>Confirm my order</span><span class="spinner" aria-hidden="true"></span></button>
+      <button class="btn btn-warm btn-block next" id="book" type="button" hidden><span id="book-label"></span><span class="spinner" aria-hidden="true"></span></button>
+    </form>
+  </section>
+</div>
+
+<section id="done" class="panel" aria-labelledby="h-done" hidden>
+  <h1 id="h-done" tabindex="-1">Your order is in</h1>
+  <p id="done-delivery"></p>
+  <p id="done-changed" hidden>This is the order you sent first. It was already saved, so the changes you made after that are not in it. <a href="https://wa.me/447414962803" target="_blank" rel="noopener">Ask us on WhatsApp</a> to change it.</p>
+  <p>Keep this private link to change dishes, skip a week or stop:</p>
+  <p class="manage"><a id="manage-link" href="manage.html"></a></p>
+  <button class="btn btn-line" id="copy" type="button">Copy</button>
+  <p>We will also confirm on <a href="https://wa.me/447414962803" target="_blank" rel="noopener">WhatsApp</a> if you message us.</p>
+</section>
+
+</main>
+
+<footer class="foot order-foot">
+  <p>Meli’s. Twickenham.</p>
+  <nav aria-label="More pages">
+    <a href="allergens.html">Allergens</a>
+    <a href="terms.html">Terms</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="https://wa.me/447414962803" target="_blank" rel="noopener">WhatsApp</a>
+  </nav>
+</footer>
+
+</body>
+</html>

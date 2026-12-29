@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Allergens and ingredients | Meli’s</title>
+<meta name="description" content="Allergens, ingredients and reheating for every Meli’s dish.">
+<meta name="theme-color" content="#F7F1E5">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .doc { max-width: 720px; margin: 0 auto; padding: 18px 22px 60px; }
+  .doc h1 { font-size: clamp(34px, 9.6vw, 54px); line-height: 1.08; }
+  .doc h2 { margin-top: 38px; font-size: clamp(25px, 6.6vw, 32px); line-height: 1.15; }
+  .doc p { margin-top: 14px; }
+  .doc p a { font-weight: 600; text-underline-offset: 4px; }
+  .doc-foot { flex-wrap: wrap; padding-bottom: 36px; }
+  .doc-foot nav { display: flex; flex-wrap: wrap; column-gap: 20px; }
+  .dish-table { width: 100%; margin-top: 34px; border-collapse: collapse; font-size: 16px; line-height: 1.45; }
+  .dish-table th, .dish-table td { padding: 13px 14px 13px 0; border-bottom: 1px solid rgba(33, 29, 24, 0.14); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+  .dish-table thead th { border-bottom: 1.5px solid #211D18; font-size: 14px; }
+  .dish-table tbody th { font-weight: 600; }
+  .waiting { color: rgba(33, 29, 24, 0.74); }
+
+  /* On phones each dish becomes its own block. */
+  @media (max-width: 619px) {
+    .dish-table, .dish-table tbody, .dish-table tr, .dish-table tbody th, .dish-table td { display: block; }
+    .dish-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .dish-table tbody { border-top: 1.5px solid #211D18; }
+    .dish-table tr { padding: 16px 0; border-bottom: 1px solid rgba(33, 29, 24, 0.14); }
+    .dish-table tbody th { padding: 0 0 6px; border: 0; font-size: 18px; }
+    .dish-table td { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; padding: 3px 0; border: 0; }
+    .dish-table td::before { content: attr(data-label); font-size: 14.5px; font-weight: 600; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="wordmark" href="index.html">Meli’s</a>
+  <span class="place">Twickenham</span>
+</header>
+
+<main class="doc">
+  <h1>Allergens and ingredients</h1>
+  <p>Every dish is cooked by Olsi in Twickenham on Saturday morning and frozen the same day.</p>
+  <p>Every pack will carry its full ingredient list with allergens in bold, the date it was made, storage instructions and reheating instructions.</p>
+  <p>We are completing this information for every dish with Olsi now. Until the table below is filled in, please <a href="https://wa.me/447414962803" target="_blank" rel="noopener">ask us on WhatsApp</a> before ordering if anyone in your household has an allergy.</p>
+
+  <table class="dish-table" id="dish-table" role="table" hidden>
+    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Dish</th><th scope="col" role="columnheader">Allergens</th><th scope="col" role="columnheader">Ingredients</th><th scope="col" role="columnheader">Reheating</th></tr></thead>
+    <tbody role="rowgroup" id="dish-rows"></tbody>
+  </table>
+  <p id="table-failed" hidden>The dish table could not load. <a href="https://wa.me/447414962803" target="_blank" rel="noopener">Ask us on WhatsApp</a> for any allergen question.</p>
+  <noscript><p>The dish table needs JavaScript. <a href="https://wa.me/447414962803" target="_blank" rel="noopener">Ask us on WhatsApp</a> for any allergen question.</p></noscript>
+
+  <h2>How we cook and freeze</h2>
+  <p>Olsi cooks each dish on Saturday morning. The food is portioned and frozen the same day, and it is delivered frozen on Sunday. Keep it in your freezer and follow the instructions on the pack when you reheat.</p>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  /* Shows a field only once it is marked confirmed in menu.json and actually has something in it. */
+  function confirmedText(field) {
+    if (!field || field.confirmed !== true) { return ""; }
+    return Array.isArray(field.value) ? field.value.join(", ") : String(field.value || "").trim();
+  }
+
+  function cell(label, field) {
+    var td = document.createElement("td");
+    var span = document.createElement("span");
+    var text = confirmedText(field);
+    td.setAttribute("role", "cell");
+    td.setAttribute("data-label", label);
+    span.textContent = text || "Being confirmed";
+    if (text === "") { span.className = "waiting"; }
+    td.appendChild(span);
+    return td;
+  }
+
+  fetch("menu.json", { cache: "no-cache" }).then(function (res) {
+    if (res.ok === false) { throw new Error("menu"); }
+    return res.json();
+  }).then(function (menu) {
+    var rows = document.createDocumentFragment();
+    menu.dishes.forEach(function (dish) {
+      var tr = document.createElement("tr");
+      var th = document.createElement("th");
+      tr.setAttribute("role", "row");
+      th.scope = "row";
+      th.setAttribute("role", "rowheader");
+      th.textContent = dish.name;
+      tr.appendChild(th);
+      tr.appendChild(cell("Allergens", dish.allergens));
+      tr.appendChild(cell("Ingredients", dish.ingredients));
+      tr.appendChild(cell("Reheating", dish.reheating));
+      rows.appendChild(tr);
+    });
+    document.getElementById("dish-rows").appendChild(rows);
+    document.getElementById("dish-table").hidden = false;
+  }).catch(function () {
+    document.getElementById("table-failed").hidden = false;
+  });
+})();
+</script>
+
+<footer class="foot doc-foot">
+  <p>Meli’s. Twickenham.</p>
+  <nav aria-label="More pages">
+    <a href="index.html">Back to the main page</a>
+    <a href="terms.html">Terms</a>
+    <a href="privacy.html">Privacy</a>
+  </nav>
+</footer>
+
+</body>
+</html>

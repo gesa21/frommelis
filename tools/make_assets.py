@@ -31,11 +31,12 @@ FONTS = {
 }
 
 H1 = "Meal planning for your whole family, done."
-SPECIFICS = [
-    "Cooked Sunday morning. In the freezer within the hour.",
-    "An adults’ menu and a children’s menu, new choices every week.",
-    "No cooking. Reheat and eat.",
-    "Delivered to your door on Sunday evening.",
+OG_LINE = "Cooked on Saturday. Frozen the same day. Delivered on Sunday."
+POSTER_LINES = [
+    ["Cooked on Saturday by Olsi,", "a chef in Twickenham."],
+    ["Frozen the same day.", "Delivered on Sunday afternoon or evening."],
+    ["10 dishes a week,", "each in an adult and a child size."],
+    ["Reheat in the oven,", "the microwave or on the hob."],
 ]
 
 
@@ -133,7 +134,7 @@ def make_images():
         y += 80 * S
 
     y += 50 * S
-    d.text((left, y), SPECIFICS[0], font=body, fill=mix(INK, 0.84))
+    d.text((left, y), OG_LINE, font=body, fill=mix(INK, 0.84))
 
     by = y + 60 * S
     text = "Register my interest"
@@ -199,7 +200,7 @@ def make_print(url):
     c = canvas.Canvas(pdf_path, pagesize=A4)
     c.setTitle("Meli’s. Register your interest")
     c.setAuthor("Meli’s")
-    c.setSubject("Frozen family meals, Twickenham")
+    c.setSubject("Frozen family dinners, Twickenham")
 
     def rgb(t):
         return (t[0] / 255, t[1] / 255, t[2] / 255)
@@ -246,19 +247,13 @@ def make_print(url):
     ry = qy - 42
     c.line(W / 2 - 36, ry, W / 2 + 36, ry)
 
-    size, lead, gap = 22, 28, 12
-    lines = [
-        ["Cooked Sunday morning.", "In the freezer within the hour."],
-        ["An adults’ menu and a children’s menu,", "new choices every week."],
-        ["No cooking. Reheat and eat."],
-        ["Delivered to your door on Sunday evening."],
-    ]
+    size, lead, gap = 18, 22, 10
     c.setFont("Inter-500", size)
-    widest = max(pdfmetrics.stringWidth(t, "Inter-500", size) for group in lines for t in group)
+    widest = max(pdfmetrics.stringWidth(t, "Inter-500", size) for group in POSTER_LINES for t in group)
     if widest > W - 2 * margin:
         raise SystemExit("specifics too wide for the page")
     sy = ry - 34
-    for group in lines:
+    for group in POSTER_LINES:
         for t in group:
             c.drawCentredString(W / 2, sy, t)
             sy -= lead
@@ -266,7 +261,7 @@ def make_print(url):
     last = sy + lead + gap
     if last < 20 * mm:
         raise SystemExit("specifics run into the footer")
-    print("specifics 22 pt, last baseline %.0f pt" % last)
+    print("specifics %d pt, last baseline %.0f pt" % (size, last))
 
     c.setFont("Playfair-500", 11)
     c.drawCentredString(W / 2, 10 * mm, "Meli’s. Twickenham.")

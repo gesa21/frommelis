@@ -1,0 +1,30 @@
+{
+  "ordering_open": false,
+  "timezone": "Europe/London",
+  "first_delivery_date": "2027-01-17",
+  "first_order_by": "2027-01-14",
+  "cutoff_day": "Thursday",
+  "cutoff_time": "18:00",
+  "charge_day": "Thursday",
+  "charge_time": "20:00",
+  "reminder_day": "Wednesday",
+  "reminder_time": "10:00",
+  "unpaid_removed_day": "Friday",
+  "unpaid_removed_time": "10:00",
+  "cook_day": "Saturday",
+  "delivery_day": "Sunday",
+  "capacity_portions_per_cook_day": 120,
+  "delivery_fee_pence": 0,
+  "minimum_order_pence": 0,
+  "area_names": ["Twickenham", "St Margarets", "Strawberry Hill", "Teddington"],
+  "area_postcodes": ["TW1", "TW2", "TW11"],
+  "plans": {
+    "3": { "adult_pence": 700, "child_pence": 400 },
+    "5": { "adult_pence": 650, "child_pence": 350 },
+    "7": { "adult_pence": 600, "child_pence": 350 }
+  },
+  "max_adults": 6,
+  "max_children": 6,
+  "api_base": "",
+  "whatsapp": "447414962803"
+}

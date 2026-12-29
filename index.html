@@ -1,15 +1,16 @@
+<!doctype html>
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Frozen family meals in Twickenham | Meli’s</title>
-<meta name="description" content="Frozen family meals cooked fresh on Sunday morning in Twickenham and delivered to your door the same evening. Dinner in 10 minutes. Register your interest for the launch list.">
+<title>Frozen family dinners in Twickenham | Meli’s</title>
+<meta name="description" content="Family dinners cooked on Saturday by Olsi, a chef in Twickenham, frozen the same day and delivered on Sunday afternoon or evening. 10 dishes a week in adult and child sizes. First delivery Sunday 17 January 2027.">
 <meta name="theme-color" content="#F7F1E5">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Meli’s">
 <meta property="og:locale" content="en_GB">
-<meta property="og:title" content="Meli’s | Frozen family meals in Twickenham">
-<meta property="og:description" content="Cooked fresh on Sunday morning, delivered to your door the same evening. Register your interest.">
+<meta property="og:title" content="Meli’s | Frozen family dinners in Twickenham">
+<meta property="og:description" content="Cooked on Saturday. Frozen the same day. Delivered on Sunday. Register your interest.">
 <meta property="og:url" content="https://gesa21.github.io/frommelis/">
 <meta property="og:image" content="https://gesa21.github.io/frommelis/og-image.png">
 <meta property="og:image:type" content="image/png">
@@ -54,27 +55,88 @@
   </svg>
 
   <h1 id="hero-title" class="rise d1">Meal planning for your whole family, done.</h1>
-  <p class="sub rise d2">Frozen meals cooked fresh on Sunday morning by a chef in your area, delivered to your door the same evening. Dinner in 10 minutes, every night.</p>
+  <p class="sub rise d2">Olsi, a chef in Twickenham, cooks your dinners on Saturday. They are frozen the same day and delivered on Sunday afternoon or evening. You reheat in the oven, the microwave or on the hob.</p>
   <p class="hero-cta rise d3"><a class="btn btn-warm" id="hero-cta" href="#register">Register my interest</a></p>
+  <p class="first-delivery rise d3">First delivery Sunday 17 January 2027. Orders for it close on Thursday 14 January.</p>
 
   <ul class="specifics" role="list">
     <li class="rise d4">
       <svg class="ico ico-frost" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5M9.3 4.2 12 6.3l2.7-2.1M9.3 19.8 12 17.7l2.7 2.1"/></svg>
-      <span>Cooked Sunday morning. In the freezer within the hour.</span>
+      <span>Cooked on Saturday by Olsi. Frozen the same day.</span>
     </li>
     <li class="rise d5">
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3.5h10a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5zM9 8h6M9 11.5h6M9 15h3.5"/></svg>
-      <span>An adults’ menu and a children’s menu, new choices every week.</span>
+      <span>10 dishes each week, every one in an adult and a child size.</span>
     </li>
     <li class="rise d6">
-      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9.5v4l2.6 1.6M9.5 2.5h5"/></svg>
-      <span>No cooking. Reheat and eat.</span>
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.5 3.5h13A1.5 1.5 0 0 1 20 5v14a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19V5a1.5 1.5 0 0 1 1.5-1.5zM4 8.5h16M7.5 6h.01M11 6h.01M16.5 6h.01M7.5 12h9v5h-9z"/></svg>
+      <span>Reheat in the oven, the microwave or on the hob. Instructions on every pack.</span>
     </li>
     <li class="rise d7">
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 21V4.5A1.5 1.5 0 0 1 8 3h8a1.5 1.5 0 0 1 1.5 1.5V21M4 21h16"/><circle cx="14.2" cy="12.4" r="1" fill="#211D18" stroke="none"/></svg>
-      <span>Delivered to your door on Sunday evening.</span>
+      <span>Delivered on Sunday afternoon or evening to Twickenham, St Margarets, Strawberry Hill and Teddington.</span>
     </li>
   </ul>
+</section>
+
+<section class="menu" id="menu" aria-labelledby="menu-title" hidden>
+  <h2 id="menu-title">The menu</h2>
+  <p class="intro">10 dishes, cooked by Olsi. Every one comes in an adult size and a child size. Choose any mix across your week.</p>
+  <div id="menu-groups"></div>
+  <p class="small-note">Full ingredients and allergens are being confirmed with Olsi and will be on the <a href="allergens.html">allergens page</a> and on every pack.</p>
+  <p class="small-note">A child portion is a smaller portion of the same dish.</p>
+  <template id="dish-art">
+    <svg class="dish-art" viewBox="0 0 160 136" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="#211D18" stroke-linecap="round" stroke-linejoin="round">
+        <path stroke-width="2" opacity="0.26" d="M62 56c-7-8 7-14 0-23s6-15 0-24M80 54c-7-8 7-14 0-23s6-15 0-26M98 56c-7-8 7-14 0-23s6-15 0-24"/>
+        <path stroke-width="2.2" d="M36 71c12-9 30-12 44-12s32 3 44 12"/>
+        <ellipse stroke-width="2.2" cx="80" cy="74" rx="62" ry="9"/>
+        <path stroke-width="2.2" d="M18 74c3 30 28 48 62 48s59-18 62-48M64 122l3 8h26l3-8"/>
+      </g>
+    </svg>
+  </template>
+</section>
+
+<section class="prices" id="prices" aria-labelledby="prices-title" hidden>
+  <h2 id="prices-title">What it costs</h2>
+  <p class="intro">Prices are per dinner and depend on how many dinners you take each week. Nothing is charged when you sign up. Skip any week. Stop whenever you like.</p>
+
+  <div class="prices-grid">
+    <div class="calc reveal">
+      <fieldset class="seg-set">
+        <legend>Dinners a week</legend>
+        <div class="seg" id="calc-plans"></div>
+      </fieldset>
+      <div class="stepper" role="group" aria-labelledby="adults-label">
+        <span class="stepper-label" id="adults-label">Adults</span>
+        <button class="stepper-btn" id="adults-less" type="button" aria-label="One fewer adult"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 12h12"/></svg></button>
+        <span class="stepper-value" id="adults-value" aria-live="polite">2</span>
+        <button class="stepper-btn" id="adults-more" type="button" aria-label="One more adult"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 12h12M12 6v12"/></svg></button>
+      </div>
+      <div class="stepper" role="group" aria-labelledby="children-label">
+        <span class="stepper-label" id="children-label">Children</span>
+        <button class="stepper-btn" id="children-less" type="button" aria-label="One fewer child"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 12h12"/></svg></button>
+        <span class="stepper-value" id="children-value" aria-live="polite">2</span>
+        <button class="stepper-btn" id="children-more" type="button" aria-label="One more child"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 12h12M12 6v12"/></svg></button>
+      </div>
+      <div class="calc-out" aria-live="polite" aria-atomic="true">
+        <p class="calc-price"><span class="calc-figure" id="calc-figure"></span> a dinner</p>
+        <p class="calc-portions" id="calc-portions"></p>
+      </div>
+    </div>
+
+    <div class="prices-side">
+      <p class="example">A family of 2 adults and 2 children pays £22 a dinner on 3 dinners a week, £20 on 5, and £19 on 7.</p>
+      <table class="price-table" aria-labelledby="prices-title">
+        <thead>
+          <tr><th scope="col">Plan</th><th scope="col">Adult portion</th><th scope="col">Child portion</th></tr>
+        </thead>
+        <tbody id="price-rows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <p class="small-note">Delivery is free in Twickenham, St Margarets, Strawberry Hill and Teddington. The weekly total is always shown for approval before anything is confirmed.</p>
 </section>
 
 <section class="how" aria-labelledby="how-title">
@@ -82,22 +144,23 @@
   <ol class="steps" id="steps" role="list">
     <li class="step">
       <span class="step-n">1</span>
-      <p>Sunday morning, Olsi cooks fresh.</p>
+      <p>Choose your dinners for the week. Orders close on Thursday at 18:00.</p>
     </li>
     <li class="step step-frost">
       <span class="step-n">2</span>
-      <p>Portioned and frozen within the hour.</p>
+      <p>Olsi cooks on Saturday morning. Everything is frozen the same day.</p>
     </li>
     <li class="step">
       <span class="step-n">3</span>
-      <p>At your door that evening. <span class="step-more">Dinner in 10 minutes, all week.</span></p>
+      <p>Delivered on Sunday afternoon or evening. Reheat whichever night suits.</p>
     </li>
   </ol>
+  <p class="how-note">If you change nothing, your order repeats the next week. You can change dishes, skip a week or stop at any time before the Thursday cut-off, online, with no call to make.</p>
 </section>
 
 <section class="register" id="register" aria-labelledby="register-title">
   <div class="card">
-    <h2 id="register-title"><span class="soon"><span class="live-dot" aria-hidden="true"></span>Launching in your area soon.</span> <span class="reg-line">Register your interest.</span></h2>
+    <h2 id="register-title"><span class="soon"><span class="live-dot" aria-hidden="true"></span>First delivery Sunday 17 January 2027.</span> <span class="reg-line">Register your interest.</span></h2>
 
     <form class="form" id="interest-form" method="post" action="#register" novalidate>
       <div class="field">
@@ -130,7 +193,7 @@
         <path class="tick-mark" d="M36 49l8 8 17-18" fill="none" stroke="#211D18" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
       <h3 class="success-title">You’re on the list, <span id="first-name"></span>.</h3>
-      <p class="success-text">You’ll get the first menu before anyone else.</p>
+      <p class="success-text">We will message you when ordering opens.</p>
       <div class="fallback" id="fallback" hidden>
         <p>One last tap. Send your details to us on WhatsApp.</p>
         <a class="btn btn-warm btn-block btn-big" id="wa-link" href="https://wa.me/447414962803" target="_blank" rel="noopener">
@@ -147,7 +210,12 @@
 
 <footer class="foot">
   <p>Meli’s. Twickenham.</p>
-  <a href="https://wa.me/447414962803" target="_blank" rel="noopener">WhatsApp</a>
+  <nav class="foot-links" aria-label="Footer">
+    <a href="allergens.html">Allergens</a>
+    <a href="terms.html">Terms</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="https://wa.me/447414962803" target="_blank" rel="noopener">WhatsApp</a>
+  </nav>
 </footer>
 
 </div>
