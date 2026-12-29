@@ -13,7 +13,6 @@
   "unpaid_removed_time": "10:00",
   "cook_day": "Saturday",
   "delivery_day": "Sunday",
-  "capacity_portions_per_cook_day": 120,
   "delivery_fee_pence": 0,
   "minimum_order_pence": 0,
   "area_names": ["Twickenham", "St Margarets", "Strawberry Hill", "Teddington"],

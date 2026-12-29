@@ -45,8 +45,6 @@ CREATE TABLE IF NOT EXISTS orders (
   UNIQUE(household_id, delivery_date)
 );
 
--- The reference to orders(id) also protects the capacity limit. See the order
--- endpoint in src/index.js.
 CREATE TABLE IF NOT EXISTS order_items (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   order_id TEXT NOT NULL REFERENCES orders(id),
@@ -74,7 +72,6 @@ CREATE TABLE IF NOT EXISTS settings (
 
 INSERT OR IGNORE INTO settings (key, value) VALUES
   ('ordering_open', 'false'),
-  ('capacity_portions', '120'),
   ('hold_charges', 'false');
 
 CREATE TABLE IF NOT EXISTS rate_events (

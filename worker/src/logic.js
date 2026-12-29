@@ -14,6 +14,18 @@ export function pricePence(plan, adults, children, plans) {
   return { adultPence, childPence, perDinnerPence, weeklyPence: perDinnerPence * Number(plan) };
 }
 
+// ---------- Rice ----------
+
+// How many adult and child portions of rice go with a list of items. Each
+// household gets 1 bag, so this is how much that bag must hold.
+export function riceCount(items, dishes) {
+  const count = { adult: 0, child: 0 };
+  for (const item of items) {
+    if (dishes.get(item.dish_id)?.rice === true) count[item.size] += item.quantity;
+  }
+  return count;
+}
+
 // ---------- Postcodes ----------
 
 const POSTCODE = /^([A-Z]{1,2}\d[A-Z\d]?) ?(\d[A-Z]{2})$/;
@@ -94,16 +106,12 @@ export function nextDeliveryDate(now, cfg) {
   return sunday;
 }
 
-export function sundayAfter(dateStr) {
-  return addDays(dateStr, 7);
-}
-
-// A new order may start on the next delivery Sunday or the one after it.
+// A new order starts on the next delivery Sunday. The page sends the Sunday it
+// showed, so an order is refused if that date is no longer the next one.
 // Returns the date to use, or an empty string when the request is not allowed.
 export function chooseDeliveryDate(requested, now, cfg) {
   const next = nextDeliveryDate(now, cfg);
-  if (requested === undefined || requested === null) return next;
-  return requested === next || requested === sundayAfter(next) ? requested : "";
+  return requested === undefined || requested === null || requested === next ? next : "";
 }
 
 // ---------- Validation ----------

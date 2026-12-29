@@ -460,7 +460,7 @@ var CONFIG = {
     if (dish.description && dish.description.confirmed === true && clean(dish.description.value) !== "") {
       body.appendChild(make("p", "dish-line", clean(dish.description.value)));
     }
-    if (dish.rice === true) { body.appendChild(make("p", "dish-line", "Comes with a bag of cooked rice.")); }
+    if (dish.rice === true) { body.appendChild(make("p", "dish-line", "Comes with cooked rice.")); }
     if (clean(dish.note) !== "") { body.appendChild(make("p", "dish-line", clean(dish.note))); }
     li.appendChild(body);
     return li;

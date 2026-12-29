@@ -27,7 +27,6 @@
 
   var state = {
     orderKey: "",
-    deliveryDate: "",
     unconfirmed: [],
     plan: "3",
     people: { adult: 2, child: 2 },
@@ -176,7 +175,7 @@
       inGroup.forEach(function (dish) {
         var li = el("li", "row");
         var text = el("div", "row-name", dish.name);
-        if (dish.rice) { text.appendChild(el("span", "row-note", "Comes with a bag of cooked rice.")); }
+        if (dish.rice) { text.appendChild(el("span", "row-note", "Comes with cooked rice.")); }
         if (dish.note) { text.appendChild(el("span", "row-note", dish.note)); }
         li.appendChild(text);
         dishSteppers[size][dish.id] = makeStepper(dish.name, function (step) {
@@ -310,10 +309,7 @@
     return items;
   }
 
-  function dishName(id) {
-    var found = dishes.filter(function (dish) { return dish.id === id; })[0];
-    return found ? found.name : id;
-  }
+  function dishFor(id) { return dishes.filter(function (dish) { return dish.id === id; })[0]; }
 
   function peopleWords() {
     var parts = [];
@@ -324,9 +320,8 @@
     return parts.join(", ");
   }
 
-  /* offered is a Sunday the server has suggested but the visitor has not booked yet. */
-  function renderCheck(offered) {
-    var moved = offered || state.deliveryDate;
+  function renderCheck() {
+    var items = orderItems();
     var dl = byId("summary");
     dl.textContent = "";
     function line(label, value, className, isCount) {
@@ -337,28 +332,24 @@
     }
     line("For", peopleWords());
     line("Plan", state.plan + " dinners a week");
-    orderItems().forEach(function (item) {
-      line(dishName(item.dish_id) + ", " + item.size, "\u00D7 " + item.quantity, "", true);
+    items.forEach(function (item) {
+      line(dishFor(item.dish_id).name + ", " + item.size, "\u00D7 " + item.quantity, "", true);
     });
-    shownDate = moved || nextDelivery();
-    var date = longDate(shownDate);
-    if (date) { line("Delivery", date); }
+    /* 1 bag for the household, however many rice dishes are chosen. */
+    if (items.some(function (item) { return dishFor(item.dish_id).rice === true; })) { line("Cooked rice", "1 bag", "", true); }
+    shownDate = nextDelivery();
+    line("Delivery", longDate(shownDate));
     line("To", fieldValue("address") + ", " + fieldValue("postcode"));
     line("Price a dinner", pounds(dinnerPence()));
     line("Weekly total", pounds(weekPence()), "total");
+    var thursday = longDate(addDays(shownDate, -3));
     byId("terms-total").textContent = pounds(weekPence());
-    /* A later Sunday moves the charge and the cut-off too, so the key terms name the dates. */
-    var thursday = moved ? longDate(addDays(moved, -3)) : "Thursday";
-    byId("terms-week").textContent = moved ? "Delivery on " + longDate(moved) : "This week";
-    byId("terms-charge").textContent = thursday;
-    byId("terms-cutoff").textContent = thursday;
+    byId("terms-month").textContent = "£" + Math.round(weekPence() * 52 / 1200).toLocaleString("en-GB");
+    byId("terms-charge").textContent = thursday + " at " + config.charge_time;
+    byId("terms-cutoff").textContent = thursday + " at " + config.cutoff_time;
     byId("result").textContent = "";
-    offerDate = offered || "";
-    byId("book").hidden = offerDate === "";
-    byId("confirm").hidden = offerDate !== "";
   }
 
-  var offerDate = "";
   var shownDate = "";
 
   function nextDelivery() {
@@ -386,21 +377,17 @@
 
   function setBusy(on) {
     busy = on;
-    ["confirm", "book"].forEach(function (id) {
-      byId(id).classList.toggle("is-busy", on);
-      byId(id).setAttribute("aria-busy", String(on));
-    });
+    byId("confirm").classList.toggle("is-busy", on);
+    byId("confirm").setAttribute("aria-busy", String(on));
     byId("back").disabled = on;
   }
 
   byId("confirm-form").addEventListener("submit", function (e) {
     e.preventDefault();
-    if (offerDate === "") { sendOrder(""); }
+    sendOrder();
   });
 
-  byId("book").addEventListener("click", function () { sendOrder(offerDate); });
-
-  function sendOrder(bookDate) {
+  function sendOrder() {
     if (busy || done) { return; }
     if (byId("agree").checked === false) {
       byId("e-agree").textContent = "Please tick the box to confirm.";
@@ -416,7 +403,6 @@
       showFailure(NOT_SAVED);
       return;
     }
-    if (bookDate) { state.deliveryDate = bookDate; }
 
     /* No price is sent. The server works out the real price. */
     var order = {
@@ -469,14 +455,6 @@
       showDone(body, body.repeat === true && state.unconfirmed.some(function (old) { return old !== sent; }));
     } else if (code === 403) {
       byId("result").textContent = "Ordering is closed right now. Nothing was saved.";
-    } else if (code === 409) {
-      state.deliveryDate = "";
-      if (body.next_has_space === true && longDate(body.next_date)) {
-        showOffer(body.next_date);
-      } else {
-        renderCheck();
-        showFull();
-      }
     } else if (code === 400 && body.error === "bad_date") {
       refreshDates();
     } else {
@@ -492,7 +470,6 @@
     getJson(apiBase + "/api/status", 8000).then(function (reply) {
       if (!longDate(reply.next_delivery_date)) { throw new Error("no date"); }
       status = reply;
-      state.deliveryDate = reply.next_delivery_date;
       setBusy(false);
       renderCheck();
       byId("result").textContent = passed + "The dates above are updated. Please check and confirm again.";
@@ -501,23 +478,6 @@
       renderCheck();
       showFailure(passed + "We could not load the new dates.");
     });
-  }
-
-  function showOffer(date) {
-    var charge = longDate(addDays(date, -3)) + " at " + config.charge_time;
-    renderCheck(date);
-    byId("book-label").textContent = "Book " + longDate(date);
-    byId("result").textContent = "This Sunday is full. We can deliver on " + longDate(date) + " instead. Your card would be charged on " + charge + ".";
-    byId("book").focus({ preventScroll: true });
-  }
-
-  function showFull() {
-    var box = byId("result");
-    box.textContent = "This Sunday is full, so nothing was saved. ";
-    var link = el("a", "", "Leave your details on the interest list");
-    link.href = "index.html#register";
-    box.appendChild(link);
-    box.appendChild(document.createTextNode(" and we will message you when space opens."));
   }
 
   /* The card step is added when ordering opens. Until then the server holds the order as unpaid. */
@@ -666,6 +626,7 @@
     buildWeek();
     buildDishes("adult");
     buildDishes("child");
+    byId("lead-where").textContent = "We deliver to " + listWords(config.area_names) + ", postcodes " + listWords(config.area_postcodes) + ".";
     byId("closed").hidden = true;
     byId("flow").hidden = false;
     history.replaceState({ step: "week" }, "");

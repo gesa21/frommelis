@@ -8,15 +8,14 @@ import {
   isDateString,
   nextDeliveryDate,
   pricePence,
-  sundayAfter,
+  riceCount,
   validateInterest,
   validateOrder,
 } from "./logic.js";
 
+// Only addresses we own. If the site moves to its own domain, add that here.
 const ALLOWED_ORIGINS = [
   "https://gesa21.github.io",
-  "https://www.frommelis.co.uk",
-  "https://frommelis.co.uk",
   "http://localhost:8791",
   "http://127.0.0.1:8791",
 ];
@@ -28,11 +27,6 @@ const RATE_LIMITS = { "/api/interest": 8, "/api/order": 5 };
 const DISHES = new Map(menu.dishes.map((dish) => [dish.id, dish]));
 // Dishes switched off in menu.json cannot be ordered.
 const ORDERABLE_IDS = menu.dishes.filter((dish) => dish.available !== false).map((dish) => dish.id);
-
-// Portions already promised for one delivery date.
-const PORTIONS_SQL = `SELECT COALESCE(SUM(i.quantity), 0) FROM order_items i
-  JOIN orders o ON o.id = i.order_id
-  WHERE o.delivery_date = ? AND o.status = 'confirmed'`;
 
 // ---------- Responses ----------
 
@@ -135,13 +129,7 @@ async function readSettings(env) {
   return {
     orderingOpen: settings.ordering_open === "true",
     holdCharges: settings.hold_charges === "true",
-    capacity: Number(settings.capacity_portions ?? config.capacity_portions_per_cook_day),
   };
-}
-
-async function portionsFor(env, date) {
-  const row = await env.DB.prepare(`SELECT (${PORTIONS_SQL}) AS n`).bind(date).first();
-  return row.n;
 }
 
 // ---------- Public endpoints ----------
@@ -149,15 +137,12 @@ async function portionsFor(env, date) {
 async function getStatus(env) {
   const settings = await readSettings(env);
   const date = nextDeliveryDate(new Date(), config);
-  const taken = await portionsFor(env, date);
   return json({
     ordering_open: settings.orderingOpen,
     first_delivery_date: config.first_delivery_date,
     next_delivery_date: date,
     cutoff_iso: cutoffFor(date, config).toISOString(),
     charge_iso: chargeAtFor(date, config).toISOString(),
-    portions_left: Math.max(0, settings.capacity - taken),
-    capacity: settings.capacity,
   });
 }
 
@@ -186,11 +171,11 @@ async function savedOrder(env, orderKey) {
 }
 
 async function postOrder(request, env) {
-  const { orderingOpen, capacity } = await readSettings(env);
+  const { orderingOpen } = await readSettings(env);
   const { data, response } = await readJson(request);
   // A retry is answered first. The order is already saved, even if ordering has
-  // closed, the cut-off has passed, the Sunday has filled up or the customer has
-  // tried many times. The rate limit still covers everything else.
+  // closed, the cut-off has passed or the customer has tried many times. The
+  // rate limit still covers everything else.
   const saved = await savedOrder(env, cleanOrderKey(data?.order_key));
   if (saved) return saved;
   if (!orderingOpen) return json({ error: "closed" }, 403);
@@ -204,23 +189,6 @@ async function postOrder(request, env) {
 
   const createdAt = now.toISOString();
   const { weeklyPence } = pricePence(clean.plan, clean.adults, clean.children, config.plans);
-  const portions = clean.items.reduce((sum, item) => sum + item.quantity, 0);
-  const hasSpace = async (date) => (await portionsFor(env, date)) + portions <= capacity;
-  // Offers the following Sunday, but never a third week. next_has_space means
-  // room for this whole order, not just for one portion.
-  const full = async () => {
-    // The first try may have been saved a moment ago and taken the last space.
-    const justSaved = await savedOrder(env, clean.order_key);
-    if (justSaved) return justSaved;
-    const isRollOver = deliveryDate !== nextDeliveryDate(now, config);
-    const nextDate = isRollOver ? null : sundayAfter(deliveryDate);
-    const nextHasSpace = nextDate !== null && (await hasSpace(nextDate));
-    return json(
-      { error: "full", date_full: deliveryDate, next_date: nextDate, next_has_space: nextHasSpace },
-      409
-    );
-  };
-  if (!(await hasSpace(deliveryDate))) return full();
 
   const householdId = crypto.randomUUID();
   const orderId = crypto.randomUUID();
@@ -242,14 +210,10 @@ async function postOrder(request, env) {
       clean.delivery_notes,
       manageToken
     ),
-    // Capacity is checked again inside the transaction, because two families
-    // can order at the same moment. If the space has gone, no order row is
-    // written, the items below then have no order to refer to, and the
-    // database undoes the whole batch.
     env.DB.prepare(
       `INSERT INTO orders
         (id, order_key, created_at, household_id, delivery_date, plan, adults, children, total_pence)
-        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE (${PORTIONS_SQL}) + ? <= ?`
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).bind(
       orderId,
       clean.order_key,
@@ -259,10 +223,7 @@ async function postOrder(request, env) {
       clean.plan,
       clean.adults,
       clean.children,
-      weeklyPence,
-      deliveryDate,
-      portions,
-      capacity
+      weeklyPence
     ),
     ...clean.items.map((item) =>
       env.DB.prepare("INSERT INTO order_items (order_id, dish_id, size, quantity) VALUES (?, ?, ?, ?)").bind(
@@ -274,12 +235,12 @@ async function postOrder(request, env) {
     ),
   ];
   try {
+    // All or nothing, so a failed order never leaves half a record behind.
     await env.DB.batch(statements);
   } catch (error) {
     // Two tries with the same key can arrive together. The database keeps one.
     const justSaved = await savedOrder(env, clean.order_key);
     if (justSaved) return justSaved;
-    if (!(await hasSpace(deliveryDate))) return full();
     throw error;
   }
   return json(
@@ -314,11 +275,15 @@ async function getOrder(env, token) {
       children: row.children,
       status: row.status,
       items: results.map(describeItem),
+      rice_bags: hasRice(riceCount(results, DISHES)) ? 1 : 0,
     },
   });
 }
 
 // ---------- Admin endpoints ----------
+
+// Rice is 1 bag for each household, however many rice dishes they choose.
+const hasRice = ({ adult, child }) => adult + child > 0;
 
 function describeItem({ dish_id, size, quantity }) {
   return { dish_id, dish_name: DISHES.get(dish_id)?.name ?? dish_id, size, quantity };
@@ -344,7 +309,7 @@ async function ordersFor(env, date) {
   ]);
   const byOrder = new Map(orders.results.map((order) => [order.order_id, { ...order, items: [] }]));
   for (const item of items.results) byOrder.get(item.order_id)?.items.push(describeItem(item));
-  return [...byOrder.values()];
+  return [...byOrder.values()].map((order) => ({ ...order, rice_portions: riceCount(order.items, DISHES) }));
 }
 
 async function adminSummary(env, date) {
@@ -356,26 +321,18 @@ async function adminSummary(env, date) {
   const totals = new Map(
     menu.dishes.map((dish) => [
       dish.id,
-      { dish_id: dish.id, dish_name: dish.name, rice: dish.rice === true, adult: 0, child: 0 },
+      { dish_id: dish.id, dish_name: dish.name, adult: 0, child: 0 },
     ])
   );
-  let ricePortions = 0;
+  const items = orders.flatMap((order) => order.items);
   let totalPortions = 0;
-  for (const item of orders.flatMap((order) => order.items)) {
+  for (const item of items) {
     // A dish later taken off the menu must still be cooked for this date.
     if (!totals.has(item.dish_id)) {
-      totals.set(item.dish_id, {
-        dish_id: item.dish_id,
-        dish_name: item.dish_name,
-        rice: false,
-        adult: 0,
-        child: 0,
-      });
+      totals.set(item.dish_id, { dish_id: item.dish_id, dish_name: item.dish_name, adult: 0, child: 0 });
     }
-    const line = totals.get(item.dish_id);
-    line[item.size] += item.quantity;
+    totals.get(item.dish_id)[item.size] += item.quantity;
     totalPortions += item.quantity;
-    if (line.rice) ricePortions += item.quantity;
   }
   return json({
     delivery_date: date,
@@ -384,9 +341,9 @@ async function adminSummary(env, date) {
     hold_charges: settings.holdCharges,
     orders,
     dish_totals: [...totals.values()],
-    rice_portions: ricePortions,
+    rice_bags: orders.filter((order) => hasRice(order.rice_portions)).length,
+    rice_portions: riceCount(items, DISHES),
     total_portions: totalPortions,
-    capacity: settings.capacity,
     leads_count: leadsCount,
   });
 }
@@ -402,7 +359,6 @@ const isFlag = (value) => value === "true" || value === "false";
 const SETTING_RULES = new Map([
   ["ordering_open", isFlag],
   ["hold_charges", isFlag],
-  ["capacity_portions", (value) => typeof value === "string" && /^[1-9]\d{0,5}$/.test(value)],
 ]);
 
 async function postSettings(request, env) {
@@ -445,7 +401,7 @@ async function exportOrders(env, date) {
     `orders-${date}.csv`,
     [
       "delivery_date", "name", "phone", "email", "address", "postcode", "delivery_notes",
-      "plan", "adults", "children", "items", "total_pounds", "payment_status", "order_id", "created_at",
+      "plan", "adults", "children", "items", "rice", "total_pounds", "payment_status", "order_id", "created_at",
     ],
     orders.map((order) => [
       date,
@@ -459,6 +415,9 @@ async function exportOrders(env, date) {
       order.adults,
       order.children,
       order.items.map((item) => `${item.quantity} x ${item.dish_name} (${item.size})`).join("; "),
+      hasRice(order.rice_portions)
+        ? `1 bag for ${order.rice_portions.adult} adult and ${order.rice_portions.child} child portions`
+        : "",
       (order.total_pence / 100).toFixed(2),
       order.payment_status,
       order.order_id,

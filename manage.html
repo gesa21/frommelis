@@ -122,6 +122,7 @@
     data.order.items.forEach(function (item) {
       line(item.dish_name + ", " + item.size, "\u00D7 " + item.quantity);
     });
+    if (data.order.rice_bags > 0) { line("Cooked rice", "1 bag"); }
     line("Weekly total", pounds(data.total_pence), "order-total");
     show("found");
   }).catch(function () { show("no-load"); });

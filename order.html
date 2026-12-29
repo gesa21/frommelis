@@ -18,7 +18,7 @@
   .order { max-width: 640px; margin: 0 auto; padding: 14px 22px 60px; }
   .order h1, .order h2 { font-size: clamp(32px, 9vw, 46px); line-height: 1.1; outline: none; }
   .order .lead { margin-top: 14px; font-size: 17.5px; }
-  .order p a, .links a { font-weight: 600; text-underline-offset: 4px; }
+  .order p a, .links a, .terms-box a { font-weight: 600; text-underline-offset: 4px; }
 
   .panel { margin-top: 18px; padding: 28px 20px 26px; border-radius: 22px; background: rgba(33, 29, 24, 0.045); }
   .panel .btn { margin-top: 24px; }
@@ -180,6 +180,7 @@
 
   <section class="screen" id="screen-where" aria-labelledby="h-where" hidden>
     <h1 id="h-where" tabindex="-1">Where to deliver</h1>
+    <p class="lead" id="lead-where"></p>
     <form class="form" id="where-form" novalidate>
       <div class="field">
         <label for="f-name">Full name</label>
@@ -227,15 +228,16 @@
       <div class="terms-box">
         <h3>The key terms</h3>
         <ul role="list">
-          <li>Your order repeats each week unless you change or skip it.</li>
-          <li><span id="terms-week">This week</span>: <strong id="terms-total"></strong>, charged on <span id="terms-charge">Thursday</span> at 20:00.</li>
-          <li>Changes and skips close on <span id="terms-cutoff">Thursday</span> at 18:00.</li>
-          <li>You can skip a week or stop at any time from your private order link. Stopping is as easy as starting.</li>
+          <li>Your order repeats every week, and your card is charged every week, until you skip or stop.</li>
+          <li><strong id="terms-total"></strong> a week by card, which is about <span id="terms-month"></span> a month. The first charge is on <span id="terms-charge"></span>, then every Thursday at 20:00.</li>
+          <li>There is no minimum term. Stop before <span id="terms-cutoff"></span> and you pay nothing.</li>
+          <li>After that, changes, skips and stopping close every Thursday at 18:00. We remind you every Wednesday.</li>
+          <li>Skip or stop online from your private order link, or message us on <a href="https://wa.me/447414962803" target="_blank" rel="noopener">WhatsApp 07414 962803</a>.</li>
+          <li>You can also cancel up to 14 days after your first delivery. The <a href="terms.html" target="_blank" rel="noopener">terms</a> explain how.</li>
         </ul>
       </div>
       <p class="result" id="result" role="alert"></p>
-      <button class="btn btn-warm btn-block next" id="confirm" type="submit"><span>Confirm my order</span><span class="spinner" aria-hidden="true"></span></button>
-      <button class="btn btn-warm btn-block next" id="book" type="button" hidden><span id="book-label"></span><span class="spinner" aria-hidden="true"></span></button>
+      <button class="btn btn-warm btn-block next" id="confirm" type="submit"><span>Order and pay weekly</span><span class="spinner" aria-hidden="true"></span></button>
     </form>
   </section>
 </div>

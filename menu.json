@@ -91,7 +91,7 @@
       "name": "Moussaka",
       "type": "meat",
       "rice": false,
-      "note": "",
+      "note": "Made with pork and beef.",
       "description": { "value": "", "confirmed": false },
       "allergens": { "value": [], "confirmed": false },
       "ingredients": { "value": "", "confirmed": false },

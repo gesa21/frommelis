@@ -37,23 +37,31 @@ Ordering is closed until the go-live gates below pass. Until then the site colle
 
 ## Still needed from Olsi, per dish
 
-Allergens, ingredients, reheating instructions, portion weight and shelf life, for each of the 10 dishes. Also: which meat is in the moussaka, whether any dish may be labelled vegan or gluten free, and whether rice is bagged per portion or per household. None of this is invented anywhere; it all shows as "Being confirmed" until he supplies it.
+Allergens, ingredients, reheating instructions, portion weight and shelf life, for each of the 10 dishes. Also: which meat is in the meatballs, whether any dish may be labelled vegan or gluten free, and whether the right dishes come with rice. None of this is invented anywhere; it all shows as "Being confirmed" until he supplies it.
 
-## Working assumptions on the site, to confirm with Orgesa
+## Confirmed by Orgesa on 29 December 2026
 
-These live in `config.json` so each is 1 line to change.
+| What | Value |
+|---|---|
+| Delivery inside the area | Free |
+| Changes close | Thursday 18:00, UK time |
+| Cards charged | Thursday 20:00, UK time |
+| Limit on portions | None. To stop new orders, turn ordering off on `admin.html` |
+| Rice | 1 bag for each household |
+| Moussaka | Made with pork and beef |
+| Trading name and email | Meli's, melicateringuk@gmail.com |
+
+## Working assumptions, still to confirm with Orgesa
 
 | Assumption | Value |
 |---|---|
-| Delivery inside the area | Free |
 | Area postcodes | TW1, TW2, TW11 |
-| Changes close | Thursday 18:00, UK time |
-| Cards charged | Thursday 20:00 |
 | Reminder goes out | Wednesday 10:00 |
-| Capacity | 120 portions per cook day |
 | Rice comes with | Chicken cacciatore, lemon and oregano chicken, Tuscan chickpeas, aubergine and chickpea stew, meatballs |
 | Minimum order | None |
 | Unpaid orders | Left off the cook list from Friday 10:00 unless Orgesa overrides |
+
+Prices, dates, times and postcodes are in `config.json`. Rice and dish notes are in `menu.json`. The times "Thursday at 18:00" and "Thursday at 20:00" are also written in the wording of `index.html`, `order.html`, `manage.html` and `terms.html`, so if either time changes, change those words too.
 
 ## Where interest registrations go
 
@@ -68,7 +76,7 @@ Nothing takes real money until all 5 are true.
 
 1. Every test passes, including the Stripe test-mode run (stage 2).
 2. Allergens are complete for all 10 dishes.
-3. The trading name, address and contact email are filled in on the terms and privacy pages.
+3. The trading name, address and contact email are filled in on the terms and privacy pages. The name and email are in. The address says only Twickenham, and a site that sells must show the business's actual address (Electronic Commerce Regulations 2002, regulation 6), so the full one is still needed.
 4. Orgesa places 1 real order with her own card, the Thursday run charges it, and it is refunded.
 5. Orgesa says go live.
 
@@ -82,29 +90,53 @@ What is built against the guidance:
 
 | The guidance asks | Built |
 |---|---|
-| Key pre-contract terms together, prominent, by the commit button (guidance 4.1 to 4.3) | The key terms box on the final order screen: repeats weekly, this week's total and charge time, the cut-off, how to skip or stop |
-| Express acknowledgement of the obligation to pay (4.3) | A required tick box plus a clearly labelled confirm button |
-| Full pre-contract information behind a clear link | The terms page, linked by the tick box; still a draft |
+| Key pre-contract terms together, prominent, by the commit button (4.1, Annex A) | The key terms box above the order button: repeats and charges weekly until stopped, the weekly price and what it comes to a month, the first charge date and time, no minimum term, the cut-off, the Wednesday reminder, how to skip or stop, the right to cancel |
+| Delivery area and means of payment visible without a link (4.3) | The delivery area is at the top of the address screen. "By card" is in the key terms |
+| Express acknowledgement of the obligation to pay, as the last step (4.3) | A required tick box, and a button that says "Order and pay weekly". Stage 2 must keep this true once the card step comes last |
+| Full pre-contract information behind a clear link (4.2, Annex B) | The terms page, linked above the button. Still a draft. Missing: the full business address, how complaints are handled, a reminder of statutory rights, and what happens to dinners already delivered when someone cancels |
 | Durable confirmation after sign-up (4.2) | Stage 2, with the confirmation message |
 | Reminder before charges (4.4): roughly every 6 months for weekly billing | The planned Wednesday reminder is weekly, which exceeds the requirement; stage 3 |
 | Ending online as easy as joining (4.5, 4.6) | The private order page will carry skip and stop before ordering opens; an end of contract notice within 24 hours is a stage 2 message |
-| Cooling off, 14 days (6, 7) | Draft wording in the terms page; perishable dinners already delivered are paid for, the rest refunded within 14 days |
-| A renewal charge must not land before the period it covers starts (4.7) | The weekly period will be defined in the terms to start with Thursday's charge; also a Trading Standards question |
+| Cooling off (6, 7) | Draft wording in the terms page: cancel up to 14 days after the first delivery, and dinners not yet delivered are refunded within 14 days. The guidance has a shorter period for perishable goods, but nothing official says frozen dinners count as perishable, so the site uses the longer one |
+| A renewal charge must not land before the period it covers starts (4.7) | The terms say the paid week starts with Thursday's charge; also a Trading Standards question |
 | Keep proof that notices were sent (8.2) | The order system logs are stage 2 |
 
-Questions drafted for Richmond Trading Standards are in the project record and cover the micro-entity exclusion, prepared meals as foodstuffs, skipped weeks and the Thursday charge timing.
+### Questions for Richmond Trading Standards
 
-## Going live on www.frommelis.co.uk
+Not sent yet. The first one decides how much the others matter.
 
-There is deliberately no `CNAME` file. On 29 December 2026 frommelis.co.uk still had no DNS records, and as soon as GitHub sees a `CNAME` file it forwards gesa21.github.io/frommelis to the custom domain. With no DNS behind it, that would take the page and the printed QR code offline.
+1. We are 2 people delivering our own cooked, frozen dinners every week. Does Schedule 22 paragraph 9 take us out of the subscription rules?
+2. Do frozen ready meals count as foodstuffs for current household consumption?
+3. Customers can skip weeks. Is our delivery still regular?
+4. If a driver or courier delivers some weeks, when does it become mainly by a third party? Is a self-employed driver a third party?
+5. We are in our first year. What should we keep to show that we are a micro-entity?
+6. If we grow out of that, or start using couriers, do the rules then apply to existing customers or only to new ones?
+7. Are our weekly deliveries frequent and regular rounds under regulation 6(1)(f) of the Consumer Contracts Regulations 2013, so that those rules do not apply either?
+8. If cooling-off rights do apply, are frozen dinners perishable goods? What must we refund for dinners already delivered, opened or unopened?
+9. May we charge on Thursday for dinners delivered on Sunday? When does the weekly period start?
+10. Is a reminder on Wednesday at 10:00 early enough for a cut-off on Thursday at 18:00?
+11. Does a skipped or unpaid week change when the 6-monthly reminder is due?
+12. May we retry a failed card payment, how often, and what must we tell the customer?
+13. If a customer stops after Thursday's charge, must we refund, or may we deliver that week?
+14. If the business is run from home, what address must the website show?
 
-When ready:
+## The web address
 
-1. In Cloudflare, on a frommelis.co.uk zone, add 2 records like the melicatering site: CNAME `www` to `gesa21.github.io`, and CNAME `frommelis.co.uk` to `gesa21.github.io`.
-2. In this repo, create a file named `CNAME` containing exactly `www.frommelis.co.uk`. Commit.
-3. After 10 to 30 minutes, in Settings, then Pages, tick "Enforce HTTPS".
+The site lives at gesa21.github.io/frommelis, and the printed QR code points there. It can stay there for launch.
 
-The printed QR code keeps working throughout, because GitHub forwards the old address to the new domain.
+**frommelis.co.uk is not registered to anyone.** Nominet, the .uk registry, had no record of it on 29 December 2026, which is why nothing loads there. melicatering.co.uk is registered at Cloudflare until 6 June 2027 and its DNS is there too.
+
+Recommended to Orgesa on 29 December 2026, waiting for her answer: keep the 2 sites separate but on the 1 domain she already owns, with this one at dinners.melicatering.co.uk. It costs nothing, and the same domain can send the order emails. If she prefers a short name later, any new domain can point here in the same way.
+
+There is deliberately no `CNAME` file. As soon as GitHub sees one it forwards gesa21.github.io/frommelis to the new address, so if the address does not work yet, the page and the printed QR code go offline. In this order:
+
+1. In Cloudflare, on melicatering.co.uk, add a CNAME record named `dinners` pointing to `gesa21.github.io`, set to DNS only, like the catering site.
+2. Check that the new address resolves before going further.
+3. In this repo, create a file named `CNAME` containing exactly `dinners.melicatering.co.uk`. Commit.
+4. After 10 to 30 minutes, in Settings, then Pages, tick "Enforce HTTPS".
+5. Add `https://dinners.melicatering.co.uk` to `ALLOWED_ORIGINS` in `worker/src/index.js` and deploy the order system again, or it will refuse orders from the new address.
+
+GitHub then forwards the old address to the new one, as it already does for the catering site, so the printed QR code keeps working.
 
 ## Printed poster and QR code
 

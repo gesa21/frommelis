@@ -14,7 +14,7 @@ import {
   outwardOf,
   postcodeAllowed,
   pricePence,
-  sundayAfter,
+  riceCount,
   validateInterest,
   validateOrder,
 } from "../src/logic.js";
@@ -75,6 +75,27 @@ test("price: per dinner for a family of 2 and 2", () => {
 test("price: invalid plans throw", () => {
   assert.throws(() => pricePence(4, 2, 2, config.plans));
   assert.throws(() => pricePence("toString", 2, 2, config.plans));
+});
+
+// ---------- Rice ----------
+
+const dishMap = new Map(menu.dishes.map((dish) => [dish.id, dish]));
+
+test("rice: only dishes that come with rice count, by size", () => {
+  const items = [
+    { dish_id: "chicken-cacciatore", size: "adult", quantity: 4 },
+    { dish_id: "tuscan-chickpeas", size: "child", quantity: 3 },
+    { dish_id: "meatballs-tomato", size: "child", quantity: 1 },
+    { dish_id: "beef-lasagne", size: "adult", quantity: 2 },
+    { dish_id: "beef-ragu", size: "child", quantity: 2 },
+  ];
+  assert.deepEqual(riceCount(items, dishMap), { adult: 4, child: 4 });
+});
+
+test("rice: none without rice dishes, or for a dish no longer on the menu", () => {
+  for (const dish_id of ["beef-ragu", "an-old-dish"]) {
+    assert.deepEqual(riceCount([{ dish_id, size: "adult", quantity: 6 }], dishMap), { adult: 0, child: 0 });
+  }
 });
 
 // ---------- Postcodes ----------
@@ -229,27 +250,18 @@ test("date: only real calendar dates are accepted", () => {
   assert.equal(isDateString("17/01/2027"), false);
 });
 
-// ---------- Starting on the following Sunday ----------
+// ---------- The Sunday an order starts on ----------
 
-test("sunday after: ordinary week, month end, year end and clock change", () => {
-  assert.equal(sundayAfter("2027-01-17"), "2027-01-24");
-  assert.equal(sundayAfter("2027-01-31"), "2027-02-07");
-  assert.equal(sundayAfter("2027-12-26"), "2028-01-02");
-  assert.equal(sundayAfter("2027-03-21"), "2027-03-28");
-  assert.equal(sundayAfter("2027-03-28"), "2027-04-04");
-});
-
-// On this day the next delivery is 24 January and the roll-over is 31 January.
+// On this day the next delivery is 24 January.
 const midJanuary = new Date("2027-01-19T12:00:00Z");
 
 for (const [label, requested, expected] of [
   ["absent uses the next delivery", undefined, "2027-01-24"],
   ["null uses the next delivery", null, "2027-01-24"],
   ["the next delivery is accepted", "2027-01-24", "2027-01-24"],
-  ["the exact roll-over Sunday is accepted", "2027-01-31", "2027-01-31"],
+  ["the Sunday after next is rejected", "2027-01-31", ""],
   ["a Tuesday is rejected", "2027-01-26", ""],
   ["a past Sunday is rejected", "2027-01-17", ""],
-  ["3 Sundays ahead is rejected", "2027-02-07", ""],
   ["empty text is rejected", "", ""],
   ["a number is rejected", 20270124, ""],
   ["a list is rejected", ["2027-01-24"], ""],
@@ -262,7 +274,7 @@ for (const [label, requested, expected] of [
 test("delivery date: a Sunday is refused once its cut-off has passed", () => {
   const after = new Date("2027-01-21T18:00:00Z");
   assert.equal(chooseDeliveryDate("2027-01-24", after, config), "");
-  assert.equal(chooseDeliveryDate("2027-02-07", after, config), "2027-02-07");
+  assert.equal(chooseDeliveryDate("2027-01-31", after, config), "2027-01-31");
 });
 
 test("order: delivery_date is optional and its shape is checked", () => {

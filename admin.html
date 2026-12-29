@@ -159,15 +159,8 @@
   </section>
 
   <section id="panel-settings" class="no-print" role="tabpanel" aria-labelledby="tab-settings" hidden>
-    <h2>Capacity</h2>
-    <form id="capacity-form" novalidate>
-      <label for="capacity">Capacity in portions per cook day</label>
-      <input id="capacity" type="number" inputmode="numeric" min="1" max="999999" step="1" required>
-      <div class="buttons"><button class="main" type="submit" id="capacity-save">Save</button></div>
-    </form>
-
     <h2>Ordering open</h2>
-    <p>Opening ordering makes the order page live for everyone.</p>
+    <p>Opening ordering makes the order page live for everyone. There is no limit on portions, so if a week gets too big for Olsi, turn this off to stop new orders at once.</p>
     <p>Ordering is now <strong id="open-state"></strong>.</p>
     <div class="buttons" role="group" aria-label="Ordering open">
       <button type="button" id="open-on" aria-pressed="false">On</button>
@@ -354,13 +347,19 @@
     return parts.join(", ");
   }
 
+  /* Rice is 1 bag for each household, so Olsi needs to know how much each bag holds. */
+  function portionWords(count) {
+    var parts = [];
+    if (count.adult > 0) { parts.push(count.adult + " adult"); }
+    if (count.child > 0) { parts.push(count.child + " child"); }
+    return parts.join(" and ") + (count.adult + count.child === 1 ? " portion" : " portions");
+  }
+
   /* Every order reads "not charged yet" until card saving goes live, so that is not a problem to flag. */
   function needsAttention(payment) { return payment !== "paid" && payment !== "not charged yet"; }
 
   function renderWeek() {
     var orders = summary.orders;
-    var riceDish = {};
-    summary.dish_totals.forEach(function (dish) { riceDish[dish.dish_id] = dish.rice; });
 
     byId("date").value = summary.delivery_date;
     Array.prototype.forEach.call(document.querySelectorAll("[data-print-date]"), function (p) {
@@ -368,7 +367,7 @@
     });
 
     byId("orders-line").textContent = orders.length === 0 ? "No orders for this date yet." :
-      plural(orders.length, "order", "orders") + ". " + summary.total_portions + " of " + summary.capacity + " portions taken.";
+      plural(orders.length, "order", "orders") + ". " + plural(summary.total_portions, "portion", "portions") + " to cook.";
     byId("orders-table").hidden = orders.length === 0;
 
     var rows = byId("orders-rows");
@@ -391,14 +390,14 @@
       tr.appendChild(el("td", String(dish.child), "num"));
       totals.appendChild(tr);
     });
-    byId("rice-line").textContent = "Rice portions: " + summary.rice_portions + " (how rice is bagged is still to be confirmed with Olsi)";
+    byId("rice-line").textContent = summary.rice_bags === 0 ? "No rice for this date." :
+      "Rice: " + plural(summary.rice_bags, "bag", "bags") + ", 1 for each household, holding " + portionWords(summary.rice_portions) + " in all.";
 
     var packing = byId("packing-list");
     packing.textContent = "";
     orders.forEach(function (order) {
       var box = el("div", null, "house");
       var list = el("ul");
-      var rice = 0;
       box.appendChild(el("h3", order.name + ", " + order.postcode));
       function line(count, text) {
         var li = el("li");
@@ -408,9 +407,8 @@
       }
       order.items.forEach(function (item) {
         line(item.quantity, item.dish_name + ", " + item.size);
-        if (riceDish[item.dish_id]) { rice += item.quantity; }
       });
-      if (rice > 0) { line(rice, "Rice"); }
+      if (order.rice_portions.adult + order.rice_portions.child > 0) { line("1 bag", "of rice, for " + portionWords(order.rice_portions)); }
       box.appendChild(list);
       packing.appendChild(box);
     });
@@ -515,7 +513,6 @@
   /* Settings */
 
   function renderSettings() {
-    byId("capacity").value = summary.capacity;
     byId("open-state").textContent = summary.ordering_open ? "on" : "off";
     byId("open-on").setAttribute("aria-pressed", String(summary.ordering_open));
     byId("open-off").setAttribute("aria-pressed", String(summary.ordering_open === false));
@@ -533,19 +530,6 @@
       buttons.forEach(function (b) { b.disabled = false; });
     });
   }
-
-  byId("capacity-form").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var n = Number(byId("capacity").value);
-    if (Number.isInteger(n) === false || n < 1 || n > 999999) {
-      say("Please enter a whole number, 1 or more.", true);
-      return;
-    }
-    saveSetting("capacity_portions", n, [byId("capacity-save")], function () {
-      summary.capacity = n;
-      say("Saved. Capacity is " + n + " portions.");
-    });
-  });
 
   function setOpen(open) {
     if (summary.ordering_open === open) { return; }

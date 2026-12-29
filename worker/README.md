@@ -10,7 +10,7 @@ That includes the admin secret, spreadsheet exports, and screenshots of orders.
 
 Open a terminal in this `worker` folder. You need Node and a free Cloudflare account.
 
-1. Sign in to Cloudflare.
+1. Sign in to Cloudflare, with the login that already holds melicatering.co.uk.
 
    `npx wrangler login`
 
@@ -52,7 +52,7 @@ To open it:
 
 To close it, run the same line with `false`. The admin address `/api/admin/settings` does the same job.
 
-The number of portions per cook day is also a setting in the database, called `capacity_portions`.
+There is no limit on portions. If a week gets too big for Olsi, close ordering to stop new orders at once.
 
 ## Try it on your own computer
 
